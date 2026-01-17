@@ -1,0 +1,39 @@
+name: Build Forge Mod (1.20.1)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      MOD_DIR: ./PUT_YOUR_FOLDER_NAME_HERE
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+        working-directory: ${{ env.MOD_DIR }}
+
+      - name: Build
+        run: ./gradlew build --no-daemon
+        working-directory: ${{ env.MOD_DIR }}
+
+      - name: Upload built JAR(s)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod-jars
+          path: |
+            ${{ env.MOD_DIR }}/build/libs/*.jar
+            !${{ env.MOD_DIR }}/build/libs/*-sources.jar
+            !${{ env.MOD_DIR }}/build/libs/*-javadoc.jar
